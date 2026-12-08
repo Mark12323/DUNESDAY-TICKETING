@@ -29,15 +29,15 @@ const DUST = Array.from({ length: 34 }, () => ({
  * so the live, animated hero copy on top doesn't fight a second copy underneath.
  */
 const VEILS = [
-  { x: 16, y: -2, w: 68, h: 15 }, // partner logos + date
-  { x: 20, y: 14, w: 62, h: 10 }, // "save 5k on opening day"
-  { x: 43, y: 25, w: 14, h: 38 }, // vertical DUNESDAY
-  { x: -4, y: 73, w: 34, h: 29 }, // 30K / 20K / popcorn
-  { x: 58, y: 89, w: 44, h: 12 }, // venue address
-  { x: 38, y: 94, w: 24, h: 7 }, // FILMED FOR IMAX
+  { x: 12, y: -3, w: 76, h: 17 }, // partner logos + date
+  { x: 10, y: 11, w: 84, h: 16 }, // "save 5k on opening day"
+  { x: 40, y: 23, w: 20, h: 42 }, // vertical DUNESDAY
+  { x: -8, y: 71, w: 40, h: 33 }, // 30K / 20K / popcorn
+  { x: 55, y: 87, w: 50, h: 16 }, // venue address
+  { x: 36, y: 92, w: 28, h: 10 }, // FILMED FOR IMAX
 ];
 
-type Anchor = { x: number; y: number; dir: "left" | "right"; icon: React.ReactNode; label: string; mobile?: boolean };
+type Anchor = { x: number; y: number; dir: "left" | "right"; icon: React.ReactNode; label: string };
 
 /**
  * The poster as a full-screen, fixed backdrop. It sits behind the whole page: the hero floats over
@@ -61,7 +61,7 @@ export function PosterBackdrop({ data }: { data: Availability | null }) {
   const anchors: Anchor[] = [
     { x: 24, y: 50.5, dir: "left", icon: <SeatIcon />, label: `Dune · ${seats("dune")}` },
     { x: 79.5, y: 47, dir: "left", icon: <SeatIcon />, label: `Doom · ${seats("doom")}` },
-    { x: 72, y: 57, dir: "left", icon: <SparkIcon />, label: "After party access", mobile: true },
+    { x: 72, y: 57, dir: "left", icon: <SparkIcon />, label: "After party access" },
     { x: 31, y: 58, dir: "left", icon: <PopcornIcon />, label: "Popcorn & drink included" },
   ];
 
@@ -92,7 +92,7 @@ export function PosterBackdrop({ data }: { data: Availability | null }) {
         {VEILS.map((v, i) => (
           <div
             key={i}
-            className="absolute bg-[#b4521c]/25 backdrop-blur-[22px] [mask-image:radial-gradient(closest-side,#000_45%,transparent)]"
+            className="veil absolute bg-[#b4521c]/15 backdrop-blur-[30px]"
             style={{ left: `${v.x}%`, top: `${v.y}%`, width: `${v.w}%`, height: `${v.h}%` }}
           />
         ))}
@@ -111,7 +111,8 @@ export function PosterBackdrop({ data }: { data: Availability | null }) {
               top: `${a.y}%`,
               ...(reduce ? {} : { opacity: chipsOpacity, x: a.dir === "left" ? outLeft : outRight }),
             }}
-            className={`absolute ${a.mobile ? "" : "hidden md:block"}`}
+            // Desktop only: on phones the hero copy fills the screen and the chips would sit on top of it.
+            className="absolute hidden md:block"
           >
             <div>
               <motion.div
@@ -131,7 +132,9 @@ export function PosterBackdrop({ data }: { data: Availability | null }) {
       </motion.div>
 
       {/* Readability: dark at the top and bottom edges, then the whole thing dims as you scroll on */}
-      <div className="absolute inset-x-0 top-0 h-[38%] bg-gradient-to-b from-night/85 via-night/35 to-transparent" />
+      {/* Phones get a deeper top fade: backdrop blur weakens near the screen edge, so the poster's printed
+          "on opening day + after party" could otherwise ghost through beside the hero copy. */}
+      <div className="absolute inset-x-0 top-0 h-[42%] bg-gradient-to-b from-night/90 via-night/60 to-transparent sm:h-[38%] sm:from-night/85 sm:via-night/35" />
       <div className="absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-night/90 via-night/40 to-transparent" />
       <motion.div style={{ opacity: reduce ? 0.5 : dim }} className="absolute inset-0 bg-night" />
 

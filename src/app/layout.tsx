@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-NG" className={`${lexend.variable} ${exa.variable}`}>
-      <body className="min-h-dvh overflow-x-hidden">
+      <body className="min-h-dvh overflow-x-clip">
         <Providers>{children}</Providers>
       </body>
     </html>

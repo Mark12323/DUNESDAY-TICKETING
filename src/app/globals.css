@@ -41,6 +41,9 @@
 html {
   background: var(--color-night);
   scroll-behavior: smooth;
+  /* Nothing may widen the page sideways: on phones that makes the browser zoom the whole site out. */
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -49,13 +52,17 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-/* Film grain over everything, like the poster */
+/* Film grain over everything, like the poster.
+   Kept exactly viewport-sized (inset: 0) and animated by background-position: a fixed layer larger
+   than the screen counts as page width on mobile and makes the browser zoom the whole site out. */
 body::after {
   content: "";
   position: fixed;
-  inset: -50%;
+  inset: 0;
   pointer-events: none;
   z-index: 60;
   background-image: var(--grain);
@@ -69,12 +76,12 @@ body::after {
   }
 }
 @keyframes grain {
-  0% { transform: translate(0, 0); }
-  20% { transform: translate(-3%, 2%); }
-  40% { transform: translate(2%, -3%); }
-  60% { transform: translate(-2%, -1%); }
-  80% { transform: translate(3%, 3%); }
-  100% { transform: translate(0, 0); }
+  0% { background-position: 0 0; }
+  20% { background-position: -37px 23px; }
+  40% { background-position: 29px -41px; }
+  60% { background-position: -23px -13px; }
+  80% { background-position: 41px 37px; }
+  100% { background-position: 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -111,6 +118,14 @@ body::after {
 }
 @media (prefers-reduced-motion: no-preference) {
   .shine { animation: var(--animate-shimmer); }
+}
+
+/* Soft-edged rectangle (solid across the middle 70%) for the blur patches over the poster's printed type */
+.veil {
+  -webkit-mask: linear-gradient(90deg, #0000, #000 15% 85%, #0000), linear-gradient(#0000, #000 15% 85%, #0000);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, #0000, #000 15% 85%, #0000), linear-gradient(#0000, #000 15% 85%, #0000);
+  mask-composite: intersect;
 }
 
 /* Perforated ticket edge */
