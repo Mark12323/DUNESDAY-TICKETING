@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-exa), var(--font-lexend), ui-sans-serif, sans-serif;
+
+  /* Palette sampled from the DUNESDAY poster */
+  --color-cream: #fdf0d5;
+  --color-sand: #f8e2b8;
+  --color-sun: #ffd98a;
+  --color-amber: #f5a623;
+  --color-ember: #e07a2e;
+  --color-rust: #b4521c;
+  --color-clay: #7a3412;
+  --color-umber: #3a1a0c;
+  --color-night: #1c0b04;
+
+  --animate-halo: halo 9s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.6s linear infinite;
+  --animate-float: float 14s ease-in-out infinite;
+
+  @keyframes halo {
+    0%, 100% { transform: scale(1); opacity: 0.55; }
+    50% { transform: scale(1.035); opacity: 0.85; }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -10px, 0); }
+  }
+}
+
+:root {
+  color-scheme: dark;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+html {
+  background: var(--color-night);
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-night);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Film grain over everything, like the poster */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  pointer-events: none;
+  z-index: 60;
+  background-image: var(--grain);
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body::after {
+    animation: grain 1.2s steps(6) infinite;
+  }
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+::selection {
+  background: var(--color-amber);
+  color: var(--color-night);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sun);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.text-glow {
+  text-shadow: 0 0 40px rgb(255 200 120 / 0.35);
+}
+
+/* Shimmering cream text used on prices */
+.shine {
+  background: linear-gradient(100deg, var(--color-cream) 40%, #fff7e6 50%, var(--color-cream) 60%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shine { animation: var(--animate-shimmer); }
+}
+
+/* Perforated ticket edge */
+.ticket-notch {
+  mask:
+    radial-gradient(circle 14px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+@media print {
+  body::after { display: none; }
+  .no-print { display: none !important; }
+  body, html { background: #fff; color: #000; }
+}
