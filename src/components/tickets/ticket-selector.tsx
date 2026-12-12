@@ -6,18 +6,19 @@ import { formatNaira } from "@/lib/shared/money";
 import { useAvailability, type Availability } from "../use-availability";
 import { CheckoutDialog } from "./checkout-dialog";
 
-export type Basket = { double: number; dune: number; doom: number };
-const EMPTY: Basket = { double: 0, dune: 0, doom: 0 };
+export type Basket = { double: number; dune: number; doom: number; doomsday_lite: number };
+const EMPTY: Basket = { double: 0, dune: 0, doom: 0, doomsday_lite: 0 };
 
 const COPY: Record<string, { title: string; films: string; perks: string[] }> = {
   double: { title: "Dune & Doom", films: "Both films · one pass, scanned at each door", perks: ["2 films back to back", "Large popcorn & drink", "After party"] },
   dune: { title: "Dune", films: "Dune: Part Three", perks: ["1 film", "Large popcorn & drink", "After party"] },
   doom: { title: "Doom", films: "Avengers: Doomsday", perks: ["1 film", "Large popcorn & drink", "After party"] },
+  doomsday_lite: { title: "Avengers Doomsday Exclusive Lite", films: "Avengers: Doomsday", perks: ["1 film"] },
 };
 
 /** Seats each film needs for a basket (a double uses one of each). */
 function seatNeeds(b: Basket) {
-  return { dune: b.double + b.dune, doom: b.double + b.doom };
+  return { dune: b.double + b.dune, doom: b.double + b.doom + b.doomsday_lite };
 }
 
 export function TicketSelector() {
@@ -30,8 +31,8 @@ export function TicketSelector() {
     if (!data) return { count: 0, kobo: 0 };
     const price = (id: string) => data.products.find((p) => p.id === id)?.priceKobo ?? 0;
     return {
-      count: basket.double + basket.dune + basket.doom,
-      kobo: basket.double * price("double") + basket.dune * price("dune") + basket.doom * price("doom"),
+      count: Object.values(basket).reduce((sum, quantity) => sum + quantity, 0),
+      kobo: Object.entries(basket).reduce((sum, [id, quantity]) => sum + quantity * price(id), 0),
     };
   }, [basket, data]);
 
@@ -66,7 +67,7 @@ export function TicketSelector() {
         </p>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-4">
         {(data?.products ?? []).map((p, i) => {
           const copy = COPY[p.id] ?? { title: p.name, films: p.tagline, perks: [] };
           const qty = basket[p.id as keyof Basket] ?? 0;
@@ -120,7 +121,7 @@ export function TicketSelector() {
           );
         })}
         {!data &&
-          [0, 1, 2].map((i) => <div key={i} className="h-80 animate-pulse rounded-[1.6rem] border border-cream/10 bg-umber/50" />)}
+          [0, 1, 2, 3].map((i) => <div key={i} className="h-80 animate-pulse rounded-[1.6rem] border border-cream/10 bg-umber/50" />)}
       </div>
 
       {data && !data.salesOpen && (

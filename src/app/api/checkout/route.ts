@@ -18,7 +18,7 @@ import { verifyTurnstile } from "@/lib/server/turnstile";
 const qty = z.number().int().min(0).max(10);
 
 const Body = z.object({
-  items: z.object({ double: qty.optional(), dune: qty.optional(), doom: qty.optional() }).strict(),
+  items: z.object({ double: qty.optional(), dune: qty.optional(), doom: qty.optional(), doomsday_lite: qty.optional() }).strict(),
   fullName: z.string().trim().min(2, "Enter your full name").max(120),
   email: z.string().trim().email("Enter a valid email address").max(200),
   phone: z
